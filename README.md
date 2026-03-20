@@ -1,12 +1,13 @@
 ## Ten Finger Typing Trainer
 
+
 **Quick Start**
 
-[Open Typing Trainer](./index.html)
+1. git clone https://github.com/rmwegat/TouchTypeTrainer.git
 
-**Usage**
+2. cd TouchTypeTrainer && open index.html
 
-Click the link above to start the typing trainer in your browser, or manually open `index.html` in your browser.
+
 
 **About**
 
