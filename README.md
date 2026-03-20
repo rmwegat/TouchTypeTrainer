@@ -2,7 +2,7 @@
 
 **Quick Start**
 
-[🚀 Open Typing Trainer](./index.html)
+[Open Typing Trainer](./index.html)
 
 **Usage**
 
