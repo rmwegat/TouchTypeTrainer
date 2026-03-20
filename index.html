@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Touch Type Trainer</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="keyboard-layout-img">
+            <img id="keyboard-img" alt="Keyboard Layout" style="height: 150px; margin-bottom: 20px;">
+        </div>
+        <div class="settings">
+            <label for="language">Language:</label>
+            <select id="language">
+                <option value="en">English</option>
+                <option value="de">German</option>
+            </select>
+            <label for="keyboard-layout">Keyboard Layout:</label>
+            <select id="keyboard-layout">
+                <option value="qwerty">QWERTY</option>
+                <option value="qwertz">QWERTZ</option>
+            </select>
+        </div>
+        <div id="game-container">
+            <div id="words"></div>
+        </div>
+        <div id="clock">0s</div>
+        <div id="results">
+            <div id="wpm"></div>
+            <div id="accuracy"></div>
+        </div>
+        <button id="start-btn">Start</button>
+        <button id="stop-btn">Stop</button>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>

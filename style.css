@@ -1,0 +1,106 @@
+body {
+    font-family: monospace;
+    background-color: #333;
+    color: #eee;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+}
+
+.container {
+    text-align: center;
+}
+
+.settings {
+    margin-bottom: 20px;
+}
+
+#game-container {
+    position: relative;
+    width: 80vw;
+    height: 120px;
+    overflow: hidden;
+    border: 2px solid #666;
+    padding: 10px;
+    box-sizing: border-box;
+}
+
+#words {
+    display: flex;
+    flex-wrap: wrap;
+    font-size: 28px;
+    line-height: 40px;
+    position: relative;
+    transition: margin-top 0.2s ease-in-out;
+}
+
+.letter {
+    display: inline-block;
+    white-space: pre;
+    position: relative;
+}
+
+.letter.cursor::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 10%;
+    bottom: 10%;
+    width: 2px;
+    background-color: #fff;
+    animation: blink 1s step-end infinite;
+}
+
+@keyframes blink {
+    50% { opacity: 0; }
+}
+
+.letter.untyped {
+    opacity: 0.6;
+    filter: grayscale(80%);
+}
+
+.letter.correct {
+    opacity: 1;
+}
+
+.letter.incorrect {
+    color: #f55 !important;
+    text-decoration: underline;
+}
+
+/* Finger colors */
+.finger-0 { color: #8A88FF; } /* Left little */
+.finger-1 { color: #5CE691; } /* Left ring */
+.finger-2 { color: #FF4D79; } /* Left middle */
+.finger-3 { color: #28E0D5; } /* Left index */
+.finger-4 { color: #FFCC00; } /* Thumbs */
+.finger-5 { color: #FFCC00; } /* Thumbs */
+.finger-6 { color: #FF4D79; } /* Right index */
+.finger-7 { color: #FFAA00; } /* Right middle */
+.finger-8 { color: #5CE691; } /* Right ring */
+.finger-9 { color: #5CE691; } /* Right little */
+
+.word {
+    display: inline-block;
+    margin-right: 10px; /* space between words */
+}
+
+#results {
+    margin-top: 20px;
+    font-size: 20px;
+}
+
+#start-btn, #stop-btn {
+    margin-top: 20px;
+    padding: 10px 20px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+#clock {
+    font-size: 24px;
+    margin-top: 10px;
+}
