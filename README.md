@@ -8,11 +8,12 @@
 2. cd TouchTypeTrainer && open index.html
 
 
-
 **About**
 
 This project was created to have a ten finger typing trainer that fits my exact needs.
 
 Feel free to use this code yourself and make your own modifications.
 
-The word library used isn't suited and should be improved.
+**DISCLAIMER**
+
+The lexicons used are the 10k most commonly used german and english words and may contain innappropriate language
