@@ -1,5 +1,7 @@
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap');
+
 body {
-    font-family: monospace;
+    font-family: 'JetBrains Mono', monospace;
     background-color: #333;
     color: #eee;
     display: flex;
@@ -72,16 +74,16 @@ body {
 }
 
 /* Finger colors */
-.finger-0 { color: #8A88FF; } /* Left little */
-.finger-1 { color: #5CE691; } /* Left ring */
-.finger-2 { color: #FF4D79; } /* Left middle */
-.finger-3 { color: #28E0D5; } /* Left index */
+.finger-0 { color: #8A88FF; } /* Left little Purple LLP*/
+.finger-1 { color: #5CE691; } /* Left ring Green LRG*/
+.finger-2 { color: #FF4D79; } /* Left middle Red LMR*/
+.finger-3 { color: #28E0D5; } /* Left index Blue LIB*/
 .finger-4 { color: #FFCC00; } /* Thumbs */
 .finger-5 { color: #FFCC00; } /* Thumbs */
-.finger-6 { color: #FF4D79; } /* Right index */
-.finger-7 { color: #FFAA00; } /* Right middle */
-.finger-8 { color: #5CE691; } /* Right ring */
-.finger-9 { color: #5CE691; } /* Right little */
+.finger-6 { color: #FFCC00; } /* Right index Yellow RIY*/
+.finger-7 { color: #FF4D79; } /* Right middle Red RMR*/
+.finger-8 { color: #FFAA00; } /* Right ring Orange RRO*/
+.finger-9 { color: #5CE691; } /* Right little Green RLG*/
 
 .word {
     display: inline-block;
@@ -104,3 +106,58 @@ body {
     font-size: 24px;
     margin-top: 10px;
 }
+
+.virtual-keyboard {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    margin-bottom: 20px;
+    gap: 4px;
+}
+.virtual-keyboard .vk-row {
+    display: flex;
+    gap: 4px;
+}
+
+.virtual-keyboard .vk-row[data-row-index="0"] { margin-left: 0px; }
+.virtual-keyboard .vk-row[data-row-index="1"] { margin-left: 15px; }
+.virtual-keyboard .vk-row[data-row-index="2"] { margin-left: 30px; }
+.virtual-keyboard .vk-row[data-row-index="3"] { margin-left: 45px; }
+.virtual-keyboard .vk-row[data-row-index="4"] { margin-left: auto; margin-right: auto; }
+.vk-key {
+    min-width: 30px;
+    height: 30px;
+    border: 1px solid #444;
+    border-radius: 4px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 14px;
+    background-color: #555;
+    color: #eee;
+    text-transform: uppercase;
+    transition: all 0.1s;
+    user-select: none;
+    padding: 0 5px;
+    filter: brightness(0.6) grayscale(60%);
+}
+
+.vk-key.pressed { 
+    background-color: #888; 
+    color: #fff; 
+    filter: brightness(1.2) grayscale(0%);
+}
+.vk-key.finger-0 { background-color: #8A88FF; color: #111; }
+.vk-key.finger-1 { background-color: #5CE691; color: #111; }
+.vk-key.finger-2 { background-color: #FF4D79; color: #111; }
+.vk-key.finger-3 { background-color: #28E0D5; color: #111; }
+.vk-key.finger-4 { background-color: #FFCC00; color: #111; }
+.vk-key.finger-5 { background-color: #FFCC00; color: #111; }
+.vk-key.finger-6 { background-color: #FFCC00; color: #111; }
+.vk-key.finger-7 { background-color: #FF4D79; color: #111; }
+.vk-key.finger-8 { background-color: #FFAA00; color: #111; }
+.vk-key.finger-9 { background-color: #5CE691; color: #111; }
+
+.vk-key[data-key=" "] { width: 200px; }
+
+.vk-key[data-key="ß"] { text-transform: none; }
