@@ -111,7 +111,8 @@ body {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    margin-bottom: 20px;
+    margin: 0 auto 20px auto;
+    width: max-content;
     gap: 4px;
 }
 .virtual-keyboard .vk-row {
