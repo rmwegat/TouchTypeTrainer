@@ -53,7 +53,7 @@ def enforce_coverage(base_words, full_pool, alphabet, rare_letters):
     if not missing:
         return words
 
-    print(f"⚠️ Missing letters: {missing}")
+    print(f"Missing letters: {missing}")
 
     # We only enforce missing + rare letters (if weak)
     target_letters = missing.union(
@@ -82,7 +82,7 @@ def enforce_coverage(base_words, full_pool, alphabet, rare_letters):
 # GENERATION
 # ------------------------
 def generate_language(lang_code, count, alphabet, rare_letters):
-    print(f"\n🌍 Generating {lang_code}...")
+    print(f"\nGenerating {lang_code}...")
 
     # Oversample pool
     pool_raw = get_top_words(lang_code, count * 3)
@@ -97,25 +97,22 @@ def generate_language(lang_code, count, alphabet, rare_letters):
     # Shuffle for typing randomness
     random.shuffle(words)
 
-    print(f"✅ {lang_code}: {len(words)} words")
+    print(f"{lang_code}: {len(words)} words")
     return words
 
 # ------------------------
 # MAIN
 # ------------------------
 
-import argparse
 
 def main():
-    parser = argparse.ArgumentParser(description="Generate word lists for typing trainer.")
-    parser.add_argument('--format', choices=['json', 'txt'], default='json', help='Output format: json or txt (default: json)')
-    parser.add_argument('--output', default=None, help='Output file name (default: lexicon.json or lexicon.txt)')
-    args = parser.parse_args()
+    # Set this flag: 1 for TXT, 0 for JSON
+    json_or_txt = 1
 
     english_words = generate_language("en", EN_COUNT, EN_ALPHABET, RARE_EN)
     german_words = generate_language("de", DE_COUNT, DE_ALPHABET, RARE_DE)
 
-    if args.format == 'json':
+    if json_or_txt == 1: # IF YOU WANT JSON MANUALY SET THIS FLAG TO 0
         # English JSON
         with open("lexicon_english.json", "w", encoding="utf-8") as f:
             json.dump(english_words, f, ensure_ascii=False, indent=2)
