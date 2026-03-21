@@ -15,4 +15,6 @@ This project was created to have a ten finger typing trainer that fits my exact 
 
 Feel free to use this code yourself and make your own modifications.
 
-The word library used isn't suited and should be improved.
+**DISCLAIMER**
+
+The word library was generated to include the most commonly used words which may contain inappropriate language
