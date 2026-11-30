@@ -3,15 +3,22 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#333333">
+    <meta name="description" content="Practice touch typing in English and German, online or offline.">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Type Trainer">
     <title>Touch Type Trainer</title>
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" type="image/png" href="resources/icon-192.png">
+    <link rel="apple-touch-icon" href="resources/apple-touch-icon.png">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <div class="container">
+        <header class="app-header">
+            <h1>Touch Type Trainer</h1>
+        </header>
         <div id="virtual-keyboard" class="virtual-keyboard"></div>
-        <!-- <div class="keyboard-layout-img">
-            <img id="keyboard-img" alt="Keyboard Layout" style="height: 150px; margin-bottom: 20px;">
-        </div> -->
         <div class="settings">
             <label for="language">Language:</label>
             <select id="language">
@@ -24,17 +31,84 @@
                 <option value="qwertz">QWERTZ</option>
             </select>
         </div>
-        <div id="game-container">
+        <div class="settings">
+            <label for="mode">Mode:</label>
+            <select id="mode">
+                <option value="endless">Endless</option>
+                <option value="time">Time</option>
+                <option value="words">Words</option>
+                <option value="quotes">Quotes</option>
+            </select>
+            <span id="time-settings" hidden>
+                <label for="duration">Seconds:</label>
+                <select id="duration">
+                    <option value="30">30</option>
+                    <option value="60">60</option>
+                    <option value="120">120</option>
+                    <option value="custom">Custom</option>
+                </select>
+                <input id="custom-duration" type="number" min="1" step="1" value="45" aria-label="Custom seconds" hidden>
+            </span>
+            <span id="word-settings" hidden>
+                <label for="word-count">Words:</label>
+                <select id="word-count">
+                    <option value="30">30</option>
+                    <option value="60">60</option>
+                    <option value="100">100</option>
+                    <option value="custom">Custom</option>
+                </select>
+                <input id="custom-word-count" type="number" min="1" step="1" value="50" aria-label="Custom word count" hidden>
+            </span>
+        </div>
+        <div class="settings">
+            <label><input id="pace-enabled" type="checkbox" checked> Pace cursor</label>
+            <label for="pace-source">Pace:</label>
+            <select id="pace-source">
+                <option value="average">Average WPM</option>
+                <option value="custom">Custom WPM</option>
+            </select>
+            <input id="custom-pace" type="number" min="1" step="1" value="40" aria-label="Custom pace WPM" hidden>
+            <span id="pace-value"></span>
+        </div>
+        <div id="game-container" tabindex="0" aria-label="Typing practice">
             <div id="words"></div>
+            <div id="pace-cursor" hidden aria-hidden="true"></div>
         </div>
         <div id="clock">0s</div>
-        <div id="results">
+        <div id="round-status" role="status"></div>
+        <div class="round-controls" aria-label="Round controls">
+            <button id="start-btn" class="button-primary">Start</button>
+            <button id="stop-btn">Stop</button>
+        </div>
+        <div id="results" aria-live="polite">
             <div id="wpm"></div>
             <div id="accuracy"></div>
         </div>
-        <button id="start-btn">Start</button>
-        <button id="stop-btn">Stop</button>
+        <div id="average-wpm"></div>
+        <button id="reset-average-btn">Reset average WPM</button>
+        <div id="storage-status" role="alert"></div>
     </div>
+    <footer class="app-tools" aria-label="App installation">
+        <p id="app-status" role="status"></p>
+        <div class="app-tool-buttons">
+            <button id="install-btn" type="button">Install app</button>
+            <button id="update-btn" type="button" hidden>Update app (reload)</button>
+        </div>
+    </footer>
+    <dialog id="install-help" aria-labelledby="install-title">
+        <h2 id="install-title">Install Touch Type Trainer</h2>
+        <p>iPad: open this website in Safari, tap Share, then Add to Home Screen.
+            If offered, leave Open as Web App enabled, then tap Add.</p>
+        <p>Windows PC: open this website in Edge or Chrome and choose Install app
+            from the address bar or browser menu.</p>
+        <p>Visit online once and wait for "Ready for offline use" before using
+            the installed app without internet. Settings and scores stay on this
+            device; they do not sync between devices.</p>
+        <form method="dialog"><button>Close</button></form>
+    </dialog>
+    <script src="resources/lexicons.js"></script>
+    <script src="resources/quotes.js"></script>
     <script src="script.js"></script>
+    <script src="pwa.js"></script>
 </body>
 </html>

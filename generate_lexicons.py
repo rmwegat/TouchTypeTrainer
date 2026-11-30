@@ -1,137 +1,145 @@
+"""Generate validated typing lexicons and an offline-compatible browser bundle."""
+
+import argparse
+from collections import Counter
 import json
-import random
-try:
-    from wordfreq import top_n_list as get_top_words
-except ImportError:
-    # Backward compatibility with older wordfreq versions
-    from wordfreq import top_list as get_top_words
+from pathlib import Path
+import unicodedata
 
 
-# CONFIG
-EN_COUNT = 10000
-DE_COUNT = 10000
-
-EN_ALPHABET = set("abcdefghijklmnopqrstuvwxyz")
-DE_ALPHABET = set("abcdefghijklmnopqrstuvwxyzäöüß")
-
-# Letters that are often underrepresented
-RARE_EN = set("qxzj")
-RARE_DE = set("qxjyäöüß")
-
-# ------------------------
-# CLEANING
-# ------------------------
-def clean_words(words):
-    cleaned = []
-    for w in words:
-        w = w.lower()
-        if w.isalpha() and len(w) >= 3:
-            cleaned.append(w)
-    return list(dict.fromkeys(cleaned))
+ROOT = Path(__file__).resolve().parent
+LANGUAGES = {
+    "en": ("lexicon_english", set("abcdefghijklmnopqrstuvwxyz"), set("qxzj")),
+    "de": ("lexikon_deutsch", set("abcdefghijklmnopqrstuvwxyzäöüß"), set("qxjyäöüß")),
+}
+# wordfreq folds German sharp s into "ss"; retain real spellings for practice.
+COVERAGE_SUPPLEMENTS = {"en": [], "de": ["straße", "groß", "heißen"]}
 
 
-# ------------------------
-# COVERAGE CHECK
-# ------------------------
-def get_present_letters(words):
-    return set("".join(words))
+def clean_words(words, alphabet):
+    """Normalize and deduplicate words while preserving frequency order."""
+    cleaned = {}
+    for word in words:
+        normalized = unicodedata.normalize("NFC", word.lower().strip())
+        if len(normalized) >= 3 and set(normalized) <= alphabet:
+            cleaned[normalized] = None
+    return list(cleaned)
 
 
-def find_words_with_letter(pool, letter, limit=20):
-    return [w for w in pool if letter in w][:limit]
-
-
-# ------------------------
-# SOFT COVERAGE ENFORCEMENT
-# ------------------------
 def enforce_coverage(base_words, full_pool, alphabet, rare_letters):
+    """Keep the requested size and protect coverage when replacing tail words."""
     words = base_words[:]
-    present = get_present_letters(words)
+    required = {letter: 3 if letter in rare_letters else 1 for letter in alphabet}
+    counts = Counter(letter for word in words for letter in set(word))
+    selected = set(words)
+    for letter in sorted(alphabet):
+        while counts[letter] < required[letter]:
+            replaced = False
+            for candidate in full_pool:
+                if candidate in selected or letter not in candidate:
+                    continue
+                candidate_letters = set(candidate)
+                for index in range(len(words) - 1, -1, -1):
+                    old_letters = set(words[index])
+                    updated = counts.copy()
+                    updated.subtract(old_letters)
+                    updated.update(candidate_letters)
+                    if all(
+                        updated[char] >= min(counts[char], required[char])
+                        for char in alphabet
+                    ) and updated[letter] > counts[letter]:
+                        selected.remove(words[index])
+                        selected.add(candidate)
+                        words[index] = candidate
+                        counts = updated
+                        replaced = True
+                        break
+                if replaced:
+                    break
+            if not replaced:
+                raise ValueError(
+                    f"Cannot cover '{letter}' in {required[letter]} distinct words. "
+                    "Increase the word count or source pool."
+                )
+    return words
 
-    missing = alphabet - present
 
-    if not missing:
-        return words
+def generate_language(lang_code, count, source_words):
+    _, alphabet, rare_letters = LANGUAGES[lang_code]
+    pool = clean_words(source_words + COVERAGE_SUPPLEMENTS[lang_code], alphabet)
+    if len(pool) < count:
+        raise ValueError(f"{lang_code}: requested {count} words, but only {len(pool)} are valid.")
+    return enforce_coverage(pool[:count], pool, alphabet, rare_letters)
 
-    print(f"Missing letters: {missing}")
 
-    # We only enforce missing + rare letters (if weak)
-    target_letters = missing.union(
-        {l for l in rare_letters if l not in present}
+def write_lexicons(lexicons, output_dir, output_format):
+    output_dir.mkdir(parents=True, exist_ok=True)
+    for language, words in lexicons.items():
+        name = LANGUAGES[language][0]
+        if output_format in ("json", "all"):
+            (output_dir / f"{name}.json").write_text(
+                json.dumps(words, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+            )
+        if output_format in ("txt", "all"):
+            (output_dir / f"{name}.txt").write_text(
+                "\n".join(words) + "\n", encoding="utf-8"
+            )
+    if output_format in ("js", "all"):
+        payload = json.dumps(lexicons, ensure_ascii=False, separators=(",", ":"))
+        (output_dir / "lexicons.js").write_text(
+            "// Generated by generate_lexicons.py; do not edit.\n"
+            f"window.typingLexicons = {payload};\n",
+            encoding="utf-8",
+        )
+
+
+def positive_int(value):
+    number = int(value)
+    if number < 1:
+        raise argparse.ArgumentTypeError("Must be a positive integer.")
+    return number
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--en-count", type=positive_int, default=10000)
+    parser.add_argument("--de-count", type=positive_int, default=10000)
+    parser.add_argument("--pool-multiplier", type=positive_int, default=5)
+    parser.add_argument("--format", choices=("all", "json", "txt", "js"), default="all")
+    parser.add_argument("--output-dir", type=Path, default=ROOT / "resources")
+    parser.add_argument(
+        "--source-dir", type=Path,
+        help="Use existing language JSON files instead of wordfreq (offline).",
     )
-
-    for letter in target_letters:
-        candidates = find_words_with_letter(full_pool, letter, limit=50)
-
-        if not candidates:
-            continue
-
-        # pick 1–3 words max → avoid distortion
-        num_to_add = min(3, len(candidates))
-        selected = random.sample(candidates, num_to_add)
-
-        for w in selected:
-            if w not in words:
-                # replace from the end (least frequent words)
-                words[-1] = w
-
-    return words
-
-
-# ------------------------
-# GENERATION
-# ------------------------
-def generate_language(lang_code, count, alphabet, rare_letters):
-    print(f"\nGenerating {lang_code}...")
-
-    # Oversample pool
-    pool_raw = get_top_words(lang_code, count * 3)
-    pool = clean_words(pool_raw)
-
-    # Base selection
-    base_words = pool[:count]
-
-    # Enforce coverage gently
-    words = enforce_coverage(base_words, pool, alphabet, rare_letters)
-
-    # Shuffle for typing randomness
-    random.shuffle(words)
-
-    print(f"{lang_code}: {len(words)} words")
-    return words
-
-# ------------------------
-# MAIN
-# ------------------------
-
-
-def main():
-    # Set this flag: 1 for TXT, 0 for JSON
-    json_or_txt = 1
-
-    english_words = generate_language("en", EN_COUNT, EN_ALPHABET, RARE_EN)
-    german_words = generate_language("de", DE_COUNT, DE_ALPHABET, RARE_DE)
-
-    if json_or_txt == 1: # IF YOU WANT JSON MANUALY SET THIS FLAG TO 0
-        # English JSON
-        with open("lexicon_english.json", "w", encoding="utf-8") as f:
-            json.dump(english_words, f, ensure_ascii=False, indent=2)
-        print("lexicon_english.json generated successfully!")
-        # German JSON
-        with open("lexikon_deutsch.json", "w", encoding="utf-8") as f:
-            json.dump(german_words, f, ensure_ascii=False, indent=2)
-        print("lexikon_deutsch.json generated successfully!")
-    else:
-        # English TXT
-        quoted_en = ', '.join(f'"{w}"' for w in english_words)
-        with open("lexicon_english.txt", "w", encoding="utf-8") as f:
-            f.write(quoted_en)
-        print("lexicon_english.txt generated successfully!")
-        # German TXT
-        quoted_de = ', '.join(f'"{w}"' for w in german_words)
-        with open("lexikon_deutsch.txt", "w", encoding="utf-8") as f:
-            f.write(quoted_de)
-        print("lexikon_deutsch.txt generated successfully!")
+    args = parser.parse_args(argv)
+    try:
+        if args.source_dir is None:
+            try:
+                from wordfreq import top_n_list
+            except ImportError as error:
+                raise ValueError(
+                    "wordfreq is required for fresh generation. Run "
+                    "'python -m pip install -r requirements-lexicons.txt', "
+                    "or use --source-dir with existing JSON files."
+                ) from error
+        lexicons = {}
+        for language, count in (("en", args.en_count), ("de", args.de_count)):
+            if args.source_dir is not None:
+                path = args.source_dir / f"{LANGUAGES[language][0]}.json"
+                source_words = json.loads(path.read_text(encoding="utf-8"))
+                if not isinstance(source_words, list) or not all(
+                    isinstance(word, str) for word in source_words
+                ):
+                    raise ValueError(f"{path}: expected a JSON array of strings.")
+            else:
+                source_words = top_n_list(language, count * args.pool_multiplier)
+            lexicons[language] = generate_language(language, count, source_words)
+        write_lexicons(lexicons, args.output_dir, args.format)
+    except (ValueError, OSError) as error:
+        parser.exit(1, f"Lexicon generation failed: {error}\n")
+    for language, words in lexicons.items():
+        print(f"{language}: {len(words)} unique words; alphabet and rare-letter coverage verified.")
+    print(f"Generated {args.format} output in {args.output_dir.resolve()}")
 
 
 if __name__ == "__main__":
