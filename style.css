@@ -1,30 +1,204 @@
-@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap');
-
 body {
-    font-family: 'JetBrains Mono', monospace;
+    font-family: 'Cascadia Mono', 'Menlo', 'Consolas', monospace;
     background-color: #333;
     color: #eee;
     display: flex;
     justify-content: center;
     align-items: center;
-    height: 100vh;
+    min-height: 100vh;
     margin: 0;
 }
 
 .container {
     text-align: center;
+    padding: 24px 0 140px;
+    width: min(100% - 24px, 1100px);
+}
+
+.app-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+h1 {
+    font-size: 24px;
+    margin: 0;
+    letter-spacing: -0.5px;
+}
+
+button, select, input, textarea {
+    font: inherit;
+}
+
+button, select, input[type="number"] {
+    min-height: 36px;
+    box-sizing: border-box;
+}
+
+button {
+    cursor: pointer;
+    padding: 8px 16px;
+    color: #ddd;
+    background: #414141;
+    border: 1px solid #5b5b5b;
+    border-radius: 7px;
+    transition: background-color 0.15s, border-color 0.15s;
+}
+
+button:hover:not(:disabled) {
+    background: #4b4b4b;
+    border-color: #999;
+}
+
+button:focus-visible, select:focus-visible, input:focus-visible {
+    outline: 2px solid #28E0D5;
+    outline-offset: 3px;
+}
+
+button.button-primary {
+    background: #28E0D5;
+    border-color: #28E0D5;
+    color: #152b29;
+    font-weight: bold;
+}
+
+button.button-primary:hover:not(:disabled) {
+    background: #65ece4;
+    border-color: #65ece4;
+}
+
+button:disabled {
+    cursor: default;
+    opacity: 0.4;
+}
+
+.app-tools {
+    box-sizing: border-box;
+    position: fixed;
+    right: max(16px, env(safe-area-inset-right));
+    bottom: max(16px, env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+    max-width: min(360px, calc(100vw - 32px));
+    padding: 10px;
+    border-radius: 10px;
+    background: #333;
+}
+
+.app-tool-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.app-tools button {
+    font-size: 13px;
+}
+
+#app-status {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.5;
+    color: #aaa;
+    text-align: right;
+}
+
+dialog {
+    max-width: min(480px, 80vw);
+    background: #333;
+    color: #eee;
+    border: 2px solid #28E0D5;
+    line-height: 1.5;
+}
+
+dialog::backdrop {
+    background: #000a;
 }
 
 .settings {
-    margin-bottom: 20px;
+    margin-bottom: 10px;
+    color: #bbb;
+    font-size: 14px;
+}
+
+.settings input[type="number"] {
+    width: 85px;
+}
+
+.settings select, .settings input[type="number"] {
+    padding: 5px 8px;
+    color: #eee;
+    background: #292929;
+    border: 1px solid #555;
+    border-radius: 5px;
+}
+
+.settings input[type="checkbox"] {
+    accent-color: #28E0D5;
+}
+
+.settings select, .settings input {
+    margin: 4px;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+#game-container:focus-visible {
+    outline: 2px solid #28E0D5;
+}
+
+#pace-cursor {
+    position: absolute;
+    width: 2px;
+    height: 32px;
+    background: #ff9f43;
+    pointer-events: none;
+}
+
+#round-status, #average-wpm {
+    margin-top: 12px;
+    font-size: 14px;
+    color: #bbb;
+    line-height: 1.5;
+}
+
+#reset-average-btn {
+    margin-top: 10px;
+    padding: 6px 12px;
+    min-height: 32px;
+    font-size: 12px;
+    background: transparent;
+}
+
+.round-controls {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 14px;
+}
+
+#storage-status {
+    color: #ff9f43;
+    max-width: 80vw;
 }
 
 #game-container {
     position: relative;
-    width: 80vw;
+    width: 100%;
     height: 120px;
     overflow: hidden;
     border: 2px solid #666;
+    border-radius: 10px;
+    background: #2b2b2b;
     padding: 10px;
     box-sizing: border-box;
 }
@@ -87,19 +261,20 @@ body {
 
 .word {
     display: inline-block;
-    margin-right: 10px; /* space between words */
 }
 
 #results {
-    margin-top: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px 24px;
+    margin-top: 16px;
     font-size: 20px;
 }
 
 #start-btn, #stop-btn {
-    margin-top: 20px;
     padding: 10px 20px;
     font-size: 16px;
-    cursor: pointer;
 }
 
 #clock {
@@ -114,6 +289,8 @@ body {
     margin: 0 auto 20px auto;
     width: max-content;
     gap: 4px;
+    max-width: 100%;
+    overflow-x: auto;
 }
 .virtual-keyboard .vk-row {
     display: flex;
@@ -162,3 +339,17 @@ body {
 .vk-key[data-key=" "] { width: 200px; }
 
 .vk-key[data-key="ß"] { text-transform: none; }
+
+@media (max-width: 640px) {
+    body {
+        align-items: flex-start;
+    }
+
+    .virtual-keyboard {
+        display: none;
+    }
+
+    #words {
+        font-size: 22px;
+    }
+}

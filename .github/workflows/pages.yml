@@ -1,0 +1,40 @@
+name: Deploy typing trainer
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - name: Prepare public app files
+        shell: bash
+        run: |
+          mkdir -p _site/resources
+          cp index.html style.css script.js pwa.js sw.js manifest.webmanifest _site/
+          cp resources/lexicons.js resources/quotes.js resources/icon-192.png resources/icon-512.png resources/apple-touch-icon.png _site/resources/
+          sed -i "s/'v1'/'${GITHUB_SHA}'/" _site/sw.js
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
