@@ -1,5 +1,5 @@
 const CACHE_PREFIX = `touch-type-trainer:${self.registration.scope}:`;
-const CACHE_VERSION = 'v1';
+const CACHE_VERSION = 'v2';
 const CACHE_NAME = `${CACHE_PREFIX}${CACHE_VERSION}`;
 const APP_FILES = [
     './', './index.html', './style.css', './script.js', './pwa.js',

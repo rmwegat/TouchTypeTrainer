@@ -19,11 +19,18 @@
             <h1>Touch Type Trainer</h1>
         </header>
         <div id="virtual-keyboard" class="virtual-keyboard"></div>
+        <details class="practice-settings">
+            <summary>Practice settings</summary>
         <div class="settings">
             <label for="language">Language:</label>
             <select id="language">
                 <option value="en">English</option>
                 <option value="de">German</option>
+                <option value="java">Java</option>
+                <option value="python">Python</option>
+                <option value="c">C</option>
+                <option value="cpp">C++</option>
+                <option value="shell">Shell</option>
             </select>
             <label for="keyboard-layout">Keyboard Layout:</label>
             <select id="keyboard-layout">
@@ -70,11 +77,15 @@
             <input id="custom-pace" type="number" min="1" step="1" value="40" aria-label="Custom pace WPM" hidden>
             <span id="pace-value"></span>
         </div>
+        </details>
         <div id="game-container" tabindex="0" aria-label="Typing practice">
             <div id="words"></div>
             <div id="pace-cursor" hidden aria-hidden="true"></div>
         </div>
-        <div id="clock">0s</div>
+        <div class="round-counters" aria-label="Round progress">
+            <span id="clock">0s</span>
+            <span id="word-counter">Words: 0</span>
+        </div>
         <div id="round-status" role="status"></div>
         <div class="round-controls" aria-label="Round controls">
             <button id="start-btn" class="button-primary">Start</button>

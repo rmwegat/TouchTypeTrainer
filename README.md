@@ -62,7 +62,13 @@ Feel free to use this code yourself and make your own modifications.
 
 **Practice**
 
-- Choose English or German and QWERTY or QWERTZ independently.
+- Expand **Practice settings** to choose language, keyboard layout, mode, and
+  pace together. Collapse it again to leave more room for the practice text.
+- Choose English, German, Java, Python, C, C++, or Shell and QWERTY or QWERTZ
+  independently. Coding languages use keywords, built-in types/commands, and
+  short syntax tokens, not full programs. Each token has matching brackets.
+  Quotes are available only for English/German; choosing a coding language
+  while in Quotes mode switches to Endless.
 - Modes: endless practice; timed rounds (30, 60, 120 seconds or a custom
   positive whole number); word rounds (30, 60, 100 words or a custom positive
   whole number); and original English/German practice quotes.
@@ -81,6 +87,9 @@ Feel free to use this code yourself and make your own modifications.
   final corrected text. Every nonempty round, including an early finish, saves
   its WPM. The displayed average is the arithmetic mean of those round scores.
   Reset average WPM clears the saved scores, not your settings.
+- The word counter beside the timer counts fully entered words/tokens,
+  including ones containing mistakes. Backspacing updates it. Word and quote
+  rounds also show the target count.
 - The orange pace cursor moves at five characters per WPM per minute,
   independently of your typing. It defaults to your saved average (inactive
   until the first score), or you can set a custom positive whole-number WPM.
