@@ -102,60 +102,8 @@ const englishWords = window.typingLexicons.en;
 
 const germanWords = window.typingLexicons.de;
 
-const codingWords = {
-    java: [
-        'boolean', 'byte', 'char', 'short', 'int', 'long', 'float', 'double', 'void',
-        'String', 'Object', 'Integer', 'Boolean', 'class', 'interface', 'enum',
-        'public', 'private', 'protected', 'static', 'final', 'abstract', 'extends',
-        'implements', 'new', 'return', 'if', 'else', 'for', 'while', 'switch',
-        'case', 'break', 'continue', 'try', 'catch', 'finally', 'throw', 'throws',
-        'import', 'package', 'this', 'super', 'null', 'true', 'false',
-        '()', '[]', '{}', 'int[]', 'String[]', 'List<String>', 'System.out.println()'
-    ],
-    python: [
-        'int', 'float', 'complex', 'bool', 'str', 'bytes', 'list', 'tuple', 'dict',
-        'set', 'frozenset', 'object', 'None', 'True', 'False', 'def', 'class',
-        'return', 'yield', 'lambda', 'if', 'elif', 'else', 'for', 'while', 'in',
-        'is', 'not', 'and', 'or', 'try', 'except', 'finally', 'raise', 'with',
-        'as', 'import', 'from', 'pass', 'break', 'continue', 'async', 'await',
-        'global', 'nonlocal', 'del', 'assert', '()', '[]', '{}',
-        'print()', 'range()', 'len()', 'list[int]', 'dict[str,int]'
-    ],
-    c: [
-        'char', 'short', 'int', 'long', 'float', 'double', 'void', 'signed',
-        'unsigned', '_Bool', 'size_t', 'struct', 'union', 'enum', 'typedef',
-        'const', 'static', 'extern', 'volatile', 'register', 'auto', 'restrict',
-        'inline', 'sizeof', 'return', 'if', 'else', 'for', 'while', 'do',
-        'switch', 'case', 'default', 'break', 'continue', 'goto',
-        '#include', '#define', '#ifdef', '#endif', 'NULL',
-        '()', '[]', '{}', 'int*', 'char*', 'int[]', 'printf()', 'malloc()', 'free()'
-    ],
-    cpp: [
-        'bool', 'char', 'short', 'int', 'long', 'float', 'double', 'void',
-        'signed', 'unsigned', 'auto', 'size_t', 'class', 'struct', 'enum',
-        'namespace', 'using', 'template', 'typename', 'const', 'constexpr',
-        'static', 'virtual', 'override', 'public', 'private', 'protected',
-        'new', 'delete', 'nullptr', 'true', 'false', 'this', 'return',
-        'if', 'else', 'for', 'while', 'switch', 'case', 'break', 'continue',
-        'try', 'catch', 'throw', '#include', '()', '[]', '{}',
-        'std::string', 'std::vector<int>', 'std::array<int,3>',
-        'std::unique_ptr<int>', 'static_cast<int>()', 'int&', 'int*'
-    ],
-    shell: [
-        'if', 'then', 'elif', 'else', 'fi', 'for', 'in', 'do', 'done', 'while',
-        'until', 'case', 'esac', 'function', 'select', 'return', 'break',
-        'continue', 'export', 'readonly', 'local', 'declare', 'unset', 'shift',
-        'set', 'source', 'alias', 'unalias', 'trap', 'exit', 'test', 'true', 'false',
-        'echo', 'printf', 'read', 'cd', 'pwd', 'ls', 'grep', 'sed', 'awk',
-        'find', 'sort', 'uniq', 'cut', 'tr', 'head', 'tail', 'wc', 'chmod',
-        '()', '[]', '{}', '$(pwd)', '${PATH}', '$((1+2))',
-        '$?', '$#', '$@', '&&', '||'
-    ]
-};
-
 function setLanguage() {
-    words = codingWords[languageSelect.value] ||
-        (languageSelect.value === 'de' ? germanWords : englishWords);
+    words = languageSelect.value === 'de' ? germanWords : englishWords;
 }
 
 function setKeyboardLayout() {
@@ -277,9 +225,6 @@ function updateAverage() {
 }
 
 function updateSettingsVisibility() {
-    const coding = Object.hasOwn(codingWords, languageSelect.value);
-    modeSelect.querySelector('option[value="quotes"]').disabled = coding;
-    if (coding && modeSelect.value === 'quotes') modeSelect.value = 'endless';
     document.getElementById('time-settings').hidden = modeSelect.value !== 'time';
     document.getElementById('word-settings').hidden = modeSelect.value !== 'words';
     customDuration.hidden = durationSelect.value !== 'custom';
@@ -351,18 +296,7 @@ function prepareRound({ preserveQuote = false } = {}) {
     startBtn.textContent = 'Start';
     startBtn.disabled = false;
     stopBtn.disabled = true;
-    updateWordCounter();
     updateCursor();
-}
-
-function updateWordCounter() {
-    const currentWord = wordsEl.children[currentWordIndex];
-    const completedCurrentWord = currentWord &&
-        currentLetterIndex >= currentWord.textContent.trimEnd().length ? 1 : 0;
-    const completed = currentWordIndex + completedCurrentWord;
-    wordCounterEl.textContent = Number.isFinite(targetWords)
-        ? `Words: ${completed} / ${targetWords}`
-        : `Words: ${completed}`;
 }
 
 function addMoreWords(count) {
@@ -505,7 +439,7 @@ function updateCursor() {
 }
 
 function handleKeyPress(e) {
-    if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing || e.target.closest('summary') ||
+    if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing ||
         document.querySelector('dialog[open]')) return;
     if (e.key === 'Enter' && gameActive) {
         e.preventDefault();
@@ -585,7 +519,6 @@ function handleKeyPress(e) {
         }
         
         if (currentWordIndex >= targetWords) {
-            updateWordCounter();
             stopGame();
             return;
         }
